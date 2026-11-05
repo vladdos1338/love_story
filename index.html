@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>♥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:radial-gradient(1000px 700px at 50% 0%, #3a1b2b 0%, #1a0f16 60%) fixed, #1a0f16;
+    color:#f6e9e4;font-family:"Manrope","Segoe UI",Arial,sans-serif;font-weight:300;
+  }
+  .box{width:100%;max-width:380px;text-align:center}
+  .heart{font-size:44px;color:#f0a6b4;display:inline-block;animation:beat 1.6s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+  h1{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:400;font-size:48px;margin:14px 0 8px}
+  .hint{color:#c9aeb2;font-size:15px;min-height:22px;margin-bottom:28px}
+  form{display:flex;flex-direction:column;gap:14px}
+  input{
+    width:100%;padding:15px 18px;border-radius:14px;border:1px solid rgba(240,166,180,.35);
+    background:rgba(255,255,255,.04);color:#f6e9e4;font:inherit;font-size:17px;text-align:center;outline:none;
+  }
+  input:focus{border-color:#f0a6b4;box-shadow:0 0 0 4px rgba(240,166,180,.15)}
+  button{
+    padding:15px;border:0;border-radius:14px;cursor:pointer;font:inherit;font-size:16px;font-weight:400;
+    background:linear-gradient(120deg,#f0a6b4,#e9c39b);color:#2a1220;
+  }
+  button:disabled{opacity:.6;cursor:default}
+  label{display:flex;gap:8px;align-items:center;justify-content:center;color:#c9aeb2;font-size:14px;cursor:pointer}
+  label input{width:auto;padding:0;accent-color:#f0a6b4}
+  .msg{min-height:22px;font-size:14px;color:#f0a6b4;margin-top:6px}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <div class="heart">♥</div>
+  <h1>Только для тебя</h1>
+  <div class="hint">наше кодовое слово</div>
+  <form id="f">
+    <input id="pw" type="password" placeholder="Пароль" autocomplete="current-password" autofocus>
+    <button id="btn">Открыть</button>
+    <label><input type="checkbox" id="remember" checked> запомнить на этом устройстве</label>
+  </form>
+  <div class="msg" id="msg"></div>
+</div>
+<script>
+  const SALT = "ae327c4c0cf143bfecee3ee6c1e2eeb1", ITER = 310000;
+  const hex = h => new Uint8Array(h.match(/../g).map(b => parseInt(b, 16)));
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("btn");
+
+  async function deriveKey(pw){
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw.trim().toLowerCase()), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({name:"PBKDF2", salt:hex(SALT), iterations:ITER, hash:"SHA-256"},
+      base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  }
+  async function load(key, name){
+    const r = await fetch("data/" + name, {cache:"no-cache"});
+    if (!r.ok) throw new Error("load");
+    const buf = new Uint8Array(await r.arrayBuffer());
+    return crypto.subtle.decrypt({name:"AES-GCM", iv:buf.slice(0,12)}, key, buf.slice(12));
+  }
+
+  async function unlock(pw, silent){
+    btn.disabled = true; msg.textContent = "Открываю…";
+    let key, bundle;
+    try {
+      key = await deriveKey(pw);
+      bundle = JSON.parse(new TextDecoder().decode(await load(key, "site.bin")));
+    } catch (e) {
+      btn.disabled = false;
+      try { localStorage.removeItem("our-story-pw"); } catch(_) {}
+      msg.textContent = silent ? "" : "Неверный пароль";
+      if (!silent) { const b = document.getElementById("box"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
+      return;
+    }
+    if (document.getElementById("remember").checked || silent) {
+      try { localStorage.setItem("our-story-pw", pw); } catch(_) {}
+    }
+    const entries = Object.entries(bundle.media);
+    let done = 0;
+    const urls = {};
+    await Promise.all(entries.map(async ([path, [name, mime]]) => {
+      const data = await load(key, name);
+      urls[path] = URL.createObjectURL(new Blob([data], {type:mime}));
+      msg.textContent = "Загружаю воспоминания… " + Math.round(++done / entries.length * 100) + "%";
+    }));
+    let html = bundle.html;
+    for (const [path, url] of Object.entries(urls)) {
+      html = html.split('"' + path + '"').join('"' + url + '"').split("'" + path + "'").join("'" + url + "'");
+    }
+    document.open(); document.write(html); document.close();
+  }
+
+  document.getElementById("f").addEventListener("submit", e => {
+    e.preventDefault();
+    const pw = document.getElementById("pw").value;
+    if (pw.trim()) unlock(pw, false);
+  });
+  try { const saved = localStorage.getItem("our-story-pw"); if (saved) unlock(saved, true); } catch(_) {}
+</script>
+</body>
+</html>
