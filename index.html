@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наша история</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,500&family=Manrope:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1a0f16;
+    --bg2:#24131d;
+    --card:#2a1822;
+    --text:#f6e9e4;
+    --muted:#c9aeb2;
+    --accent:#f0a6b4;
+    --accent2:#e9c39b;
+    --line:rgba(240,166,180,.28);
+    --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --sans:"Manrope", "Segoe UI", Arial, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:radial-gradient(1200px 800px at 50% -10%, #3a1b2b 0%, var(--bg) 55%) fixed, var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    font-weight:300;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* ---------- Первый экран ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:40px 20px;overflow:hidden;
+  }
+  .hero .kicker{
+    font-size:13px;letter-spacing:.35em;text-transform:uppercase;color:var(--muted);
+    margin-bottom:22px;
+  }
+  .hero h1{
+    font-family:var(--serif);font-weight:400;font-style:italic;
+    font-size:clamp(56px, 11vw, 140px);line-height:1;
+    background:linear-gradient(120deg, var(--text) 20%, var(--accent) 60%, var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero .subtitle{
+    font-family:var(--serif);font-size:clamp(22px,3.4vw,34px);color:var(--accent2);
+    margin-top:18px;
+  }
+  .counter{margin-top:46px;display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+  .counter .num{
+    font-family:var(--serif);font-size:clamp(48px,7vw,76px);line-height:1;color:var(--text);
+  }
+  .counter .lbl{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+  .scroll-hint{
+    position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+    color:var(--muted);font-size:12px;letter-spacing:.3em;text-transform:uppercase;
+    text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+  .scroll-hint span{
+    width:1px;height:46px;background:linear-gradient(var(--accent),transparent);
+    animation:drip 2.2s ease-in-out infinite;transform-origin:top;
+  }
+  @keyframes drip{0%{transform:scaleY(0);opacity:1}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+
+  /* плавающие сердечки на первом экране */
+  .heart{position:absolute;bottom:-40px;color:var(--accent);opacity:0;pointer-events:none;
+    animation:float linear infinite;font-size:18px}
+  @keyframes float{
+    0%{transform:translateY(0) rotate(0);opacity:0}
+    10%{opacity:.35}
+    100%{transform:translateY(-110vh) rotate(25deg);opacity:0}
+  }
+
+  /* ---------- Хронология ---------- */
+  .timeline{
+    position:relative;max-width:980px;margin:0 auto;padding:40px 24px 60px 80px;
+  }
+  .timeline::before{
+    content:"";position:absolute;left:40px;top:0;bottom:0;width:1px;
+    background:linear-gradient(transparent, var(--line) 6%, var(--line) 94%, transparent);
+  }
+  .event{
+    position:relative;margin-bottom:140px;
+    opacity:0;transform:translateY(50px);
+    transition:opacity 1s ease, transform 1s ease;
+  }
+  .event.visible{opacity:1;transform:none}
+  .event .dot{
+    position:absolute;left:-52px;top:12px;width:24px;height:24px;border-radius:50%;
+    background:var(--bg);border:1px solid var(--accent);
+    display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:11px;
+    box-shadow:0 0 0 6px var(--bg), 0 0 24px rgba(240,166,180,.35);
+  }
+  .event .meta{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  .event .index{font-family:var(--serif);font-style:italic;color:var(--accent);font-size:22px}
+  .event .date{font-size:13px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+  .event h2{
+    font-family:var(--serif);font-weight:500;
+    font-size:clamp(40px,6vw,68px);line-height:1.05;margin:10px 0 22px;
+  }
+  .event p{font-size:18px;color:#ead7d3;max-width:680px;white-space:pre-line}
+  .photos{margin-top:40px;display:flex;flex-direction:column;gap:28px}
+  .photos figure{
+    position:relative;border-radius:18px;overflow:hidden;cursor:zoom-in;
+    background:var(--card);
+    box-shadow:0 30px 80px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.05);
+    align-self:center;max-width:100%;
+  }
+  .photos img{
+    display:block;max-width:100%;max-height:88vh;width:auto;height:auto;
+    transition:transform .8s ease;
+  }
+  .photos figure:hover img{transform:scale(1.02)}
+  /* обычные видео */
+  .photos figure.clip{cursor:default}
+  .photos video{display:block;max-width:100%;max-height:88vh;width:auto;height:auto;background:#000}
+  .photos.collage video{width:100%;height:100%;max-height:none;object-fit:cover}
+  .photos.collage figure.clip figcaption{
+    top:0;bottom:auto;padding:10px 14px 24px;pointer-events:none;
+    background:linear-gradient(rgba(20,10,16,.8), transparent);
+  }
+  /* коллаж из нескольких фото */
+  .photos.collage{display:flex;flex-direction:column;align-items:center}
+  .collage-row{display:flex;justify-content:center;width:100%}
+  .photos.collage figure{border-radius:14px;flex:none;align-self:auto}
+  .photos.collage img{width:100%;height:100%;max-height:none;object-fit:cover}
+  .photos.collage figcaption{
+    position:absolute;left:0;right:0;bottom:0;padding:24px 14px 10px;font-size:16px;
+    background:linear-gradient(transparent, rgba(20,10,16,.8));color:var(--text);
+  }
+  .photos figcaption{
+    font-family:var(--serif);font-style:italic;color:var(--muted);font-size:18px;
+    padding:12px 18px;text-align:center;
+  }
+
+  /* ---------- Кружки из Telegram ---------- */
+  .circles{margin-top:40px;display:flex;flex-wrap:wrap;gap:36px;justify-content:center}
+  .circle{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .circle-box{
+    --size:min(360px, 78vw);
+    position:relative;width:var(--size);height:var(--size);cursor:pointer;
+    border-radius:50%;
+  }
+  .circle-box video{
+    width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;
+    background:var(--card);
+    box-shadow:0 30px 80px -20px rgba(0,0,0,.7);
+  }
+  .circle-box svg{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);
+    transform:rotate(-90deg);pointer-events:none}
+  .circle-box svg circle{fill:none;stroke-width:3}
+  .circle-box .track{stroke:rgba(240,166,180,.18)}
+  .circle-box .bar{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .15s linear}
+  .circle-box .play{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:72px;height:72px;border-radius:50%;
+    background:rgba(26,15,22,.55);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .circle-box .play::after{
+    content:"";margin-left:6px;
+    border-left:22px solid var(--text);border-top:14px solid transparent;border-bottom:14px solid transparent;
+  }
+  .circle-box.playing .play{opacity:0;transform:translate(-50%,-50%) scale(.8)}
+  .circle-box .time{
+    position:absolute;left:50%;bottom:14%;transform:translateX(-50%);
+    font-size:12px;letter-spacing:.08em;padding:3px 10px;border-radius:20px;
+    background:rgba(26,15,22,.6);color:var(--text);
+  }
+  .circle .cap{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:18px;text-align:center;max-width:360px}
+
+  .ending{text-align:center;padding:40px 20px 140px}
+  .ending .big-heart{font-size:42px;color:var(--accent);animation:beat 1.6s ease-in-out infinite;display:inline-block}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+  .ending p{font-family:var(--serif);font-style:italic;font-size:clamp(28px,4vw,42px);margin-top:18px}
+
+  /* ---------- Просмотр фото на весь экран ---------- */
+  .lightbox{
+    position:fixed;inset:0;background:rgba(12,6,10,.94);display:none;
+    align-items:center;justify-content:center;z-index:50;cursor:zoom-out;padding:20px;
+  }
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:10px}
+
+  @media (max-width:640px){
+    .timeline{padding:20px 18px 40px 48px}
+    .timeline::before{left:22px}
+    .event .dot{left:-37px;width:20px;height:20px;font-size:9px}
+    .event{margin-bottom:100px}
+    .event p{font-size:16px}
+    .photos figure{border-radius:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .event{opacity:1;transform:none;transition:none}
+    .heart,.scroll-hint span,.ending .big-heart{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <div class="kicker">история двоих</div>
+  <h1 id="title"></h1>
+  <div class="subtitle" id="subtitle"></div>
+  <div class="counter" id="counter"></div>
+  <a class="scroll-hint" href="#timeline">листай вниз<span></span></a>
+</header>
+
+<main class="timeline" id="timeline"></main>
+
+<footer class="ending">
+  <div class="big-heart">♥</div>
+  <p id="footer"></p>
+</footer>
+
+<div class="lightbox" id="lightbox"><img alt=""></div>
+
+<!-- Все события лежат в этом файле -->
+<script src="events.js"></script>
+<script>
+  // Первый экран
+  document.getElementById("title").textContent = SETTINGS.title;
+  document.getElementById("subtitle").textContent = SETTINGS.subtitle;
+  document.getElementById("footer").textContent = SETTINGS.footer;
+  document.title = SETTINGS.title;
+
+  // Счётчик дней вместе
+  if (SETTINGS.startDate) {
+    const start = new Date(SETTINGS.startDate + "T00:00:00");
+    const days = Math.max(0, Math.floor((Date.now() - start) / 86400000));
+    const c = document.getElementById("counter");
+    c.innerHTML =
+      '<div><div class="num">' + days + '</div><div class="lbl">' + plural(days, "день", "дня", "дней") + ' вместе</div></div>' +
+      '<div><div class="num">' + EVENTS.length + '</div><div class="lbl">' + plural(EVENTS.length, "момент", "момента", "моментов") + '</div></div>';
+  }
+  function plural(n, one, few, many){
+    const a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return one;
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
+    return many;
+  }
+
+  // Плавающие сердечки
+  const hero = document.getElementById("hero");
+  for (let i = 0; i < 14; i++) {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = "♥";
+    h.style.left = Math.random() * 100 + "%";
+    h.style.fontSize = 10 + Math.random() * 18 + "px";
+    h.style.animationDuration = 12 + Math.random() * 14 + "s";
+    h.style.animationDelay = -Math.random() * 20 + "s";
+    hero.appendChild(h);
+  }
+
+  // Коллаж: фото раскладываются рядами, каждый ряд ровно заполняет ширину,
+  // фотографии не обрезаются (высота ряда подбирается по пропорциям снимков)
+  const collages = [];
+  function rowSizes(n, narrow){
+    if (n === 2) return [2];
+    if (narrow) { // на телефоне не больше двух фото в ряд, нечётное — первое крупно
+      const rows = n % 2 ? [1] : [];
+      for (let k = 0; k < Math.floor(n / 2); k++) rows.push(2);
+      return rows;
+    }
+    if (n === 3) return [1, 2];
+    const rows = [];
+    let left = n;
+    while (left > 0) {
+      if (left === 3) { rows.push(3); left = 0; }
+      else { rows.push(2); left -= 2; }
+    }
+    return rows;
+  }
+  function layoutCollage(box){
+    const figs = box._figs;
+    const W = box.clientWidth;
+    if (!W) return;
+    const gap = W < 500 ? 6 : 12;
+    const maxH = window.innerHeight * 0.8;
+    box.innerHTML = "";
+    let i = 0;
+    rowSizes(figs.length, W < 600).forEach(count => {
+      const row = document.createElement("div");
+      row.className = "collage-row";
+      row.style.gap = gap + "px";
+      const items = figs.slice(i, i + count); i += count;
+      const ratios = items.map(f => {
+        const img = f.querySelector("img");
+        if (img) return img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
+        const v = f.querySelector("video");
+        return v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 9 / 16;
+      });
+      const sum = ratios.reduce((a, b) => a + b, 0);
+      const h = Math.min((W - gap * (count - 1)) / sum, maxH);
+      items.forEach((f, k) => {
+        f.style.width = Math.floor(h * ratios[k]) + "px";
+        f.style.height = Math.floor(h) + "px";
+        row.appendChild(f);
+      });
+      box.appendChild(row);
+    });
+    box.style.gap = gap + "px";
+  }
+  window.addEventListener("resize", () => collages.forEach(layoutCollage));
+
+  // Видео узнаём по расширению файла (.mp4, .mov, .webm, .m4v)
+  function isVideo(src){
+    const t = window.__MEDIA_TYPES && window.__MEDIA_TYPES[src]; // на зашифрованном сайте
+    if (t) return t.startsWith("video/");
+    return /\.(mp4|mov|webm|m4v)$/i.test(src);
+  }
+  // Одновременно играет только одно видео или кружок
+  document.addEventListener("play", e => {
+    document.querySelectorAll("video").forEach(v => { if (v !== e.target) v.pause(); });
+  }, true);
+
+  // Хронология
+  const timeline = document.getElementById("timeline");
+  EVENTS.forEach((ev, i) => {
+    const el = document.createElement("section");
+    el.className = "event";
+    const num = String(i + 1).padStart(2, "0");
+    el.innerHTML =
+      '<div class="dot">♥</div>' +
+      '<div class="meta"><span class="index">' + num + '</span><span class="date"></span></div>' +
+      '<h2></h2><p></p><div class="photos"></div>';
+    el.querySelector(".date").textContent = ev.date || "";
+    el.querySelector("h2").textContent = ev.title || "";
+    el.querySelector("p").textContent = ev.text || "";
+    const box = el.querySelector(".photos");
+    (ev.photos || []).forEach(p => {
+      // фото можно указать строкой "photos/x.jpg" или объектом { src: "...", caption: "..." }
+      const src = typeof p === "string" ? p : p.src;
+      const caption = typeof p === "string" ? "" : (p.caption || "");
+      const fig = document.createElement("figure");
+      if (isVideo(src)) {
+        // обычное видео: большое, с кнопками плеера
+        fig.className = "clip";
+        const v = document.createElement("video");
+        v.src = src + "#t=0.1"; // первый кадр как обложка
+        v.controls = true; v.playsInline = true; v.preload = "metadata";
+        fig.appendChild(v);
+      } else {
+        const img = document.createElement("img");
+        img.src = src; img.alt = ev.title || ""; img.loading = "lazy";
+        fig.appendChild(img);
+        fig.addEventListener("click", () => openLightbox(src));
+      }
+      if (caption) {
+        const fc = document.createElement("figcaption");
+        fc.textContent = caption; fig.appendChild(fc);
+      }
+      box.appendChild(fig);
+    });
+    // несколько фото/видео — собираем коллаж
+    if ((ev.photos || []).length > 1) {
+      box.classList.add("collage");
+      box._figs = [...box.children];
+      box._figs.forEach(f => {
+        const img = f.querySelector("img");
+        if (img) {
+          img.loading = "eager";
+          if (!img.complete) img.addEventListener("load", () => layoutCollage(box));
+        } else {
+          f.querySelector("video").addEventListener("loadedmetadata", () => layoutCollage(box));
+        }
+      });
+      collages.push(box);
+    }
+    // кружки: строка "videos/x.mp4" или объект { src: "...", caption: "..." }
+    if (ev.videos && ev.videos.length) {
+      const cbox = document.createElement("div");
+      cbox.className = "circles";
+      ev.videos.forEach(v => cbox.appendChild(makeCircle(v)));
+      el.appendChild(cbox);
+    }
+    timeline.appendChild(el);
+  });
+
+  // Кружок как в Telegram: нажал — играет со звуком, нажал ещё раз — пауза
+  function makeCircle(v){
+    const src = typeof v === "string" ? v : v.src;
+    const caption = typeof v === "string" ? "" : (v.caption || "");
+    const wrap = document.createElement("div");
+    wrap.className = "circle";
+    wrap.innerHTML =
+      '<div class="circle-box">' +
+        '<video playsinline preload="metadata"></video>' +
+        '<svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="48"/>' +
+        '<circle class="bar" cx="50" cy="50" r="48"/></svg>' +
+        '<div class="play"></div><div class="time"></div>' +
+      '</div>';
+    const box = wrap.querySelector(".circle-box");
+    const video = wrap.querySelector("video");
+    const bar = wrap.querySelector(".bar");
+    const time = wrap.querySelector(".time");
+    const len = 2 * Math.PI * 48;
+    bar.style.strokeDasharray = len;
+    bar.style.strokeDashoffset = len;
+    video.src = src + "#t=0.1"; // первый кадр как обложка
+
+    const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+    video.addEventListener("loadedmetadata", () => time.textContent = fmt(video.duration));
+    video.addEventListener("timeupdate", () => {
+      if (!video.duration || (video.paused && video.currentTime < 0.2)) return;
+      bar.style.strokeDashoffset = len * (1 - video.currentTime / video.duration);
+      time.textContent = fmt(video.duration - video.currentTime);
+    });
+    video.addEventListener("play", () => box.classList.add("playing"));
+    video.addEventListener("pause", () => box.classList.remove("playing"));
+    video.addEventListener("ended", () => {
+      video.currentTime = 0; bar.style.strokeDashoffset = len; time.textContent = fmt(video.duration);
+    });
+    box.addEventListener("click", () => {
+      if (video.paused) {
+        document.querySelectorAll(".circle-box video").forEach(o => { if (o !== video) o.pause(); });
+        video.play();
+      } else video.pause();
+    });
+
+    if (caption) {
+      const c = document.createElement("div");
+      c.className = "cap"; c.textContent = caption; wrap.appendChild(c);
+    }
+    return wrap;
+  }
+
+  collages.forEach(layoutCollage);
+
+  // Плавное появление при прокрутке
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll(".event").forEach(e => io.observe(e));
+
+  // Фото на весь экран
+  const lb = document.getElementById("lightbox");
+  function openLightbox(src){ lb.querySelector("img").src = src; lb.classList.add("open"); }
+  lb.addEventListener("click", () => lb.classList.remove("open"));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("open"); });
+</script>
+</body>
+</html>
